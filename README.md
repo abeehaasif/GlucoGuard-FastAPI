@@ -180,68 +180,62 @@ Example JSON response:
 }
 ```
 
-## 7. Testing Using cURL
+## 7. Testing Using cURL - Evidence
 
-All required API tests were performed using `curl.exe` in Windows PowerShell. Screenshots of the corresponding test results are linked below.
+The GlucoGuard FastAPI application was tested to verify server startup, endpoint functionality, model information retrieval, prediction results, and input validation.
 
-### Test 1: Check API Health
+### 7.1 Application Startup
+The FastAPI server was successfully started using Uvicorn.
 
-```powershell
-curl.exe http://127.0.0.1:8000/health
-```
+![FastAPI Application Startup](screenshots/1%20start%20app.png)
 
-**Evidence:** [3 health.png](screenshots/3%20health.png)
+### 7.2 Welcome Endpoint (GET /)
+Verified that the root endpoint responds successfully with a welcome message.
 
-### Test 2: Retrieve Model Information
+![Welcome Endpoint](screenshots/2%20welcome.png)
 
-```powershell
-curl.exe http://127.0.0.1:8000/model
-```
+### 7.3 Health Check (GET /health)
+Verified that the API is running and responding successfully.
 
-**Evidence:** [4 model info.png](screenshots/4%20model%20info.png)
+![Health Check](screenshots/3%20health.png)
 
-### Test 3: Submit Patient Data – No Diabetes
+### 7.4 Model Information (GET /model)
+Retrieved information about the deployed machine learning model, including its automatically detected model name and loading status.
 
-```powershell
-curl.exe --% -X POST http://127.0.0.1:8000/predict -H "Content-Type: application/json" -d "{\"age\":57,\"sex\":1,\"bmi\":25.6,\"systolic_bp\":118,\"diastolic_bp\":87,\"fasting_glucose\":100,\"hba1c\":4.7,\"fasting_insulin\":22.1,\"total_cholesterol\":160,\"hdl\":51,\"ldl\":30,\"triglycerides\":107,\"smoker\":0,\"physically_active\":1,\"family_history_diabetes\":0}"
-```
+![Model Information](screenshots/4%20model%20info.png)
 
-Expected prediction: `0 – No Diabetes`
+### 7.5 Prediction Testing (POST /predict)
 
-**Evidence:** [5 test case no diabetes.png](screenshots/5%20test%20case%20no%20diabetes.png)
+**Test Case 1: No Diabetes**
 
-### Test 4: Submit Patient Data – Diabetes
+Submitted valid patient data and verified the prediction for the non-diabetic class (0).
 
-```powershell
-curl.exe --% -X POST http://127.0.0.1:8000/predict -H "Content-Type: application/json" -d "{\"age\":57,\"sex\":1,\"bmi\":25.6,\"systolic_bp\":118,\"diastolic_bp\":87,\"fasting_glucose\":150,\"hba1c\":7.2,\"fasting_insulin\":22.1,\"total_cholesterol\":160,\"hdl\":51,\"ldl\":30,\"triglycerides\":107,\"smoker\":0,\"physically_active\":0,\"family_history_diabetes\":1}"
-```
+![No Diabetes Prediction](screenshots/5%20test%20case%20no%20diabetes.png)
 
-Expected prediction: `1 – Diabetes`
+**Test Case 2: Diabetes**
 
-**Evidence:** [6 test case yes diabetes.png](screenshots/6%20test%20case%20yes%20diabetes.png)
+Submitted valid patient data and verified the prediction for the diabetic class (1).
 
-### Test 5: Invalid Input Value
+![Diabetes Prediction](screenshots/6%20test%20case%20yes%20diabetes.png)
 
-An invalid age value of `-5` was submitted to test Pydantic validation.
+### 7.6 Input Validation Testing
 
-Expected result: HTTP `422 Unprocessable Entity`.
+**Test Case 3: Invalid Age**
 
-**Evidence:** [7 test case age = -5.png](screenshots/7%20test%20case%20age%20%3D%20-5.png)
+Submitted an invalid age value of -5 to verify input validation.
 
-### Test 6: Missing Input Field
+![Invalid Age](screenshots/7%20test%20case%20age%20%3D%20-5.png)
 
-The required `hdl` field was omitted from the prediction request.
+**Test Case 4: Missing Required Value**
 
-Expected result: HTTP `422 Unprocessable Entity`, indicating a missing required field.
+Submitted a prediction request without the required HDL field to verify missing-field validation.
 
-**Evidence:** [8 test case missing value = hdl.png](screenshots/8%20test%20case%20missing%20value%20%3D%20hdl.png)
+![Missing HDL Value](screenshots/8%20test%20case%20missing%20value%20%3D%20hdl.png)
 
-### Application Execution Evidence
+### Testing Summary
 
-- [1 start app.png](screenshots/1%20start%20app.png) – Application startup.
-- [2 welcome.png](screenshots/2%20welcome.png) – Welcome endpoint response.
+All eight screenshots document the application startup, endpoint functionality, successful diabetes predictions, and input validation tests. The tests demonstrate the functionality of the GlucoGuard API and its integration with the trained Random Forest model.
 
-All screenshots are available in the [Assignment 2 Screenshots folder](https://github.com/abeehaasif/GlucoGuard-FastAPI/tree/main/screenshots).
 ## 8. Input Validation and Error Handling
 
 Pydantic schemas are used to validate incoming patient information before prediction.
